@@ -8,6 +8,7 @@
 - Le titre et le palier sont alignes sur le cadre, y compris quand il grandit.
 - Accessibilite mobile : le zoom par pincement est de nouveau autorise, les boutons Pause et Quitter du plein ecran mesurent 44 px, et le focus entre dans la zone de jeu puis revient au bouton Plein ecran (ou au bouton Reprendre en pause).
 - Le passage en trois colonnes est repousse a 1280 px : en 1024 x 768, le plateau garde 620 px au lieu de 358 px et les commandes tactiles restent visibles.
+- Fumee de coque : le seuil lisait `player.hull`, qui n'existe pas, donc l'effet ne s'affichait jamais sous 40 % de coque. Il lit `game.hull`. `tsc --noEmit` repasse a 0 erreur (variable `channel` inutilisee, branche `spread` en double, propriete `musicEnabled` declaree).
 
 ## 2026-11-29 - Mode immersion
 

@@ -1409,7 +1409,6 @@ function deployMine(game: RuntimeGame) {
   const player = game.player;
   player.mineCount -= 1;
   const mineY = game.distance - 30;
-  const channel = riverAt(mineY);
   game.objects.push({
     id: game.nextId++,
     kind: "mine",
@@ -1844,7 +1843,6 @@ function drawPickup(ctx: CanvasRenderingContext2D, object: WorldObject, y: numbe
     object.kind === "repair" ? "rgba(134, 239, 172, 0.32)" :
     object.kind === "shield" ? "rgba(147, 197, 253, 0.36)" :
     object.kind === "rapid" ? "rgba(252, 165, 165, 0.34)" :
-    object.kind === "spread" ? "rgba(196, 181, 253, 0.34)" :
     object.kind === "spread" ? "rgba(196, 181, 253, 0.34)" :
     object.kind === "missile" ? "rgba(251, 191, 36, 0.36)" :
     object.kind === "turret" ? "rgba(45, 212, 191, 0.34)" :
@@ -2354,8 +2352,8 @@ function drawPlayer(ctx: CanvasRenderingContext2D, game: RuntimeGame, time: numb
     ctx.restore();
   }
 
-  if (player.hull < game.maxHull * 0.4) {
-    const smokeIntensity = 1 - player.hull / (game.maxHull * 0.4);
+  if (game.hull < game.maxHull * 0.4) {
+    const smokeIntensity = 1 - game.hull / (game.maxHull * 0.4);
     ctx.fillStyle = `rgba(100, 100, 100, ${smokeIntensity * 0.3})`;
     const sway = Math.sin(time * 12) * 6;
     ctx.beginPath();

@@ -15,6 +15,7 @@ export class AudioEngine {
   private musicGain: GainNode | null = null;
   private musicNodes: OscillatorNode[] = [];
   private musicPlaying = false;
+  private musicEnabled = true;
   private musicVolume = 0.35;
   private sfxVolume = 0.5;
   private sfxEnabled = true;
@@ -53,6 +54,7 @@ export class AudioEngine {
   }
 
   startMusic() {
+    if (!this.musicEnabled) return;
     this.ensureCtx();
     if (this.musicPlaying || !this.ctx || !this.musicGain) return;
     this.musicPlaying = true;
