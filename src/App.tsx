@@ -2889,6 +2889,7 @@ export default function App() {
   const [showInfo, setShowInfo] = useState(false);
   const [musicOn, setMusicOn] = useState(true);
   const [sfxOn, setSfxOn] = useState(true);
+  const [immersive, setImmersive] = useState(false);
 
   const selectedBoat = useMemo(
     () => BOATS.find((boat) => boat.id === selectedBoatId) ?? BOATS[0],
@@ -2908,12 +2909,24 @@ export default function App() {
     phaseRef.current = phase;
   }, [phase]);
 
+  useEffect(() => {
+    if (phase === "menu" || phase === "ended" || phase === "onboarding") setImmersive(false);
+  }, [phase]);
+
+  useEffect(() => {
+    document.body.style.overflow = immersive ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [immersive]);
+
   const startGame = useCallback(() => {
     const nextGame = createGame(selectedBoatRef.current);
     gameRef.current = nextGame;
     inputsRef.current = blankInputs();
     setMetrics(metricsFromGame(nextGame));
     setResult("Bridge targets must be destroyed before you cross them.");
+    setImmersive(true);
     audio.init();
     audio.setMusicVolume(0.35);
     audio.startMusic();
@@ -2922,11 +2935,12 @@ export default function App() {
   }, []);
 
   const togglePause = useCallback(() => {
-    setPhase((current) => {
-      const next = current === "playing" ? "paused" : current === "paused" ? "playing" : current;
-      phaseRef.current = next;
-      return next;
-    });
+    const current = phaseRef.current;
+    const next = current === "playing" ? "paused" : current === "paused" ? "playing" : current;
+    if (next === current) return;
+    phaseRef.current = next;
+    setPhase(next);
+    setImmersive(next === "playing");
   }, []);
 
   const setInput = useCallback((name: keyof Inputs, pressed: boolean) => {
@@ -2967,8 +2981,13 @@ export default function App() {
         event.preventDefault();
         startGame();
       }
-      if (!event.repeat && event.code === "Escape" && showRules) {
-        setShowRules(false);
+      if (!event.repeat && event.code === "KeyF") {
+        event.preventDefault();
+        setImmersive((value) => !value);
+      }
+      if (!event.repeat && event.code === "Escape") {
+        if (showRules) setShowRules(false);
+        else if (immersive) setImmersive(false);
       }
     };
     const handleKeyUp = (event: KeyboardEvent) => {
@@ -2989,7 +3008,7 @@ export default function App() {
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("blur", handleBlur);
     };
-  }, [startGame, togglePause, showRules]);
+  }, [startGame, togglePause, showRules, immersive]);
 
   useEffect(() => {
     let frame = 0;
@@ -3066,7 +3085,7 @@ export default function App() {
       <button
         type="button"
         onClick={() => setShowRules(true)}
-        className="fixed right-4 top-4 z-30 flex items-center gap-2 rounded-full border border-cyan-300/30 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-cyan-100 shadow-lg shadow-slate-950/40 backdrop-blur transition hover:border-cyan-300/60 hover:bg-cyan-950/70"
+        className={`fixed right-4 top-4 z-30 items-center gap-2 rounded-full border border-cyan-300/30 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-cyan-100 shadow-lg shadow-slate-950/40 backdrop-blur transition hover:border-cyan-300/60 hover:bg-cyan-950/70 ${immersive ? "hidden" : "flex"}`}
       >
         <span className="flex h-5 w-5 items-center justify-center rounded-full border border-cyan-300/60 text-xs font-bold text-cyan-200">?</span>
         <span className="hidden sm:inline">Règles</span>
@@ -3076,7 +3095,7 @@ export default function App() {
         type="button"
         onClick={() => setShowInfo(true)}
         title="Comment ce jeu a été fait"
-        className="fixed right-4 top-16 z-30 flex items-center gap-2 rounded-full border border-cyan-300/30 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-cyan-100 shadow-lg shadow-slate-950/40 backdrop-blur transition hover:border-cyan-300/60 hover:bg-cyan-950/70"
+        className={`fixed right-4 top-16 z-30 items-center gap-2 rounded-full border border-cyan-300/30 bg-slate-900/80 px-4 py-2 text-sm font-semibold text-cyan-100 shadow-lg shadow-slate-950/40 backdrop-blur transition hover:border-cyan-300/60 hover:bg-cyan-950/70 ${immersive ? "hidden" : "flex"}`}
       >
         <span className="flex h-5 w-5 items-center justify-center rounded-full border border-cyan-300/60 text-xs font-bold text-cyan-200">i</span>
         <span className="hidden sm:inline">Infos</span>
@@ -3105,8 +3124,8 @@ export default function App() {
         </div>
       ) : null}
 
-      <main className="relative mx-auto grid min-h-dvh w-full max-w-full grid-cols-1 gap-3 px-2 py-2 sm:gap-4 sm:px-4 sm:py-4 lg:grid-cols-[280px_minmax(320px,1fr)_280px] lg:gap-5 lg:px-5 lg:py-5 xl:max-w-[1400px]">
-        <section className="order-2 rounded-[2rem] border border-white/10 bg-slate-950/68 p-3 shadow-2xl shadow-slate-950/30 backdrop-blur sm:p-4 lg:order-1">
+      <main className={`relative mx-auto grid min-h-dvh w-full max-w-full grid-cols-1 gap-3 px-2 py-2 sm:gap-4 sm:px-4 sm:py-4 lg:grid-cols-[280px_minmax(320px,1fr)_280px] lg:gap-5 lg:px-5 lg:py-5 xl:max-w-[1400px] ${immersive ? "fixed inset-0 z-40 block min-h-0 w-screen max-w-none gap-0 bg-slate-950 p-0" : ""}`}>
+        <section className={`order-2 rounded-[2rem] border border-white/10 bg-slate-950/68 p-3 shadow-2xl shadow-slate-950/30 backdrop-blur sm:p-4 lg:order-1 ${immersive ? "hidden" : ""}`}>
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-[0.34em] text-cyan-300">Chantier naval</p>
@@ -3152,10 +3171,15 @@ export default function App() {
           </div>
         </section>
 
-        <section className="order-1 flex flex-col items-center gap-3 lg:order-2">
-          <div className="relative mx-auto aspect-[640/900] w-full max-w-full overflow-hidden rounded-[2rem] border border-cyan-300/20 bg-slate-950 shadow-2xl shadow-cyan-950/20 sm:max-w-[620px]">
-            <canvas ref={canvasRef} className="h-full w-full touch-none" aria-label="Zone de jeu Raz-de-Marée" />
-            <div className="pointer-events-none absolute left-4 right-4 top-4 flex items-start justify-between gap-3">
+        <section className={`order-1 flex flex-col items-center gap-3 lg:order-2 ${immersive ? "fixed inset-0 z-50 flex h-dvh w-screen items-stretch gap-0 bg-slate-950" : ""}`}>
+          <div className={immersive ? "flex min-h-0 flex-1 items-center justify-center" : ""}>
+          <div className={`relative mx-auto overflow-hidden bg-slate-950 ${
+            immersive
+              ? "h-full w-full max-w-none rounded-none border-0 shadow-none"
+              : "aspect-[640/900] w-full max-w-full rounded-[2rem] border border-cyan-300/20 shadow-2xl shadow-cyan-950/20 sm:max-w-[620px]"
+          }`}>
+            <canvas ref={canvasRef} className={`h-full w-full touch-none ${immersive ? "object-contain" : ""}`} aria-label="Zone de jeu Raz-de-Marée" />
+            <div className={`pointer-events-none absolute left-4 right-4 top-4 items-start justify-between gap-3 ${immersive ? "hidden sm:flex" : "flex"}`}>
               <div>
                 <p className="text-xs uppercase tracking-[0.32em] text-cyan-200/90">Raid fluvial</p>
                 <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-lg sm:text-3xl">Raz-de-Marée</h1>
@@ -3170,8 +3194,35 @@ export default function App() {
               </div>
             </div>
 
+            {immersive ? (
+              <>
+                <div className="pointer-events-none absolute left-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-cyan-300/20 bg-slate-950/70 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-slate-300 sm:top-20">
+                  <span>Carburant <strong className="text-amber-200">{Math.round(metrics.fuel)}%</strong></span>
+                  <span>Score <strong className="text-cyan-200">{formatScore(metrics.score)}</strong></span>
+                  <span>Distance <strong className="text-slate-100">{Math.round(metrics.distance)} m</strong></span>
+                  {metrics.combo > 1 ? <span>Combo <strong className="text-amber-200">x{metrics.combo}</strong></span> : null}
+                </div>
+                <div className="absolute bottom-3 right-3 z-30 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={togglePause}
+                    className="rounded-full border border-cyan-300/30 bg-slate-950/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-100 backdrop-blur transition hover:border-cyan-200/60"
+                  >
+                    Pause
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setImmersive(false)}
+                    className="rounded-full border border-cyan-300/30 bg-slate-950/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-100 backdrop-blur transition hover:border-cyan-200/60"
+                  >
+                    Quitter
+                  </button>
+                </div>
+              </>
+            ) : null}
+
             {phase === "playing" && metrics.combo > 1 ? (
-              <div className="pointer-events-none absolute right-4 top-24 rounded-2xl border border-amber-300/40 bg-amber-400/10 px-3 py-2 text-right">
+              <div className="pointer-events-none absolute right-4 top-16 rounded-2xl border border-amber-300/40 bg-amber-400/10 px-3 py-2 text-right sm:top-24">
                 <p className="text-[10px] uppercase tracking-[0.24em] text-amber-200">Combo</p>
                 <p className="text-xl font-bold text-amber-100">x{metrics.combo}</p>
               </div>
@@ -3221,8 +3272,9 @@ export default function App() {
               </div>
             ) : null}
           </div>
+          </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:hidden">
+          <div className={`grid grid-cols-2 gap-3 sm:grid-cols-4 lg:hidden ${immersive ? "shrink-0 px-3 pb-3" : ""}`}>
             <ControlButton label="Bâbord" sublabel="Maintenir A" onHold={(pressed) => setInput("left", pressed)} />
             <ControlButton label="Tribord" sublabel="Maintenir D" onHold={(pressed) => setInput("right", pressed)} />
             <ControlButton label="Gaz" sublabel="Maintenir W" onHold={(pressed) => setInput("up", pressed)} />
@@ -3230,8 +3282,8 @@ export default function App() {
           </div>
         </section>
 
-        <aside className="order-3 space-y-4 rounded-[2rem] border border-white/10 bg-slate-950/68 p-4 shadow-2xl shadow-slate-950/30 backdrop-blur">
-          <div className="flex gap-3">
+        <aside className={`order-3 space-y-4 rounded-[2rem] border border-white/10 bg-slate-950/68 p-4 shadow-2xl shadow-slate-950/30 backdrop-blur ${immersive ? "hidden" : ""}`}>
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={phase === "playing" || phase === "paused" ? togglePause : startGame}
@@ -3245,6 +3297,15 @@ export default function App() {
               className="rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-cyan-300/50"
             >
               Redémarrer
+            </button>
+            <button
+              type="button"
+              onClick={() => setImmersive((value) => !value)}
+              disabled={phase !== "playing"}
+              aria-pressed={immersive}
+              className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-5 py-3 text-sm font-semibold text-cyan-100 transition hover:border-cyan-200/60 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {immersive ? "Quitter le plein écran" : "Plein écran"}
             </button>
           </div>
 
