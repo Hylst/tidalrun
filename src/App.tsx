@@ -2981,7 +2981,7 @@ export default function App() {
         event.preventDefault();
         startGame();
       }
-      if (!event.repeat && event.code === "KeyF") {
+      if (!event.repeat && event.code === "KeyF" && phaseRef.current === "playing") {
         event.preventDefault();
         setImmersive((value) => !value);
       }
