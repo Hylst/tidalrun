@@ -3179,7 +3179,7 @@ export default function App() {
               : "aspect-[640/900] w-full max-w-full rounded-[2rem] border border-cyan-300/20 shadow-2xl shadow-cyan-950/20 sm:max-w-[620px]"
           }`}>
             <canvas ref={canvasRef} className={`h-full w-full touch-none ${immersive ? "object-contain" : ""}`} aria-label="Zone de jeu Raz-de-Marée" />
-            <div className={`pointer-events-none absolute left-4 right-4 top-4 items-start justify-between gap-3 ${immersive ? "hidden sm:flex" : "flex"}`}>
+            <div className={`pointer-events-none absolute left-1/2 top-4 w-full max-w-[640px] -translate-x-1/2 items-start justify-between gap-3 px-4 ${immersive ? "hidden sm:flex" : "flex"}`}>
               <div>
                 <p className="text-xs uppercase tracking-[0.32em] text-cyan-200/90">Raid fluvial</p>
                 <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-lg sm:text-3xl">Raz-de-Marée</h1>
