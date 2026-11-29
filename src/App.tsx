@@ -2872,6 +2872,9 @@ const ONBOARDING_KEY = "tidal-run-onboarded-v1";
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const fullscreenButtonRef = useRef<HTMLButtonElement | null>(null);
+  const resumeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const wasImmersiveRef = useRef(false);
   const inputsRef = useRef<Inputs>(blankInputs());
   const phaseRef = useRef<Phase>("menu");
   const selectedBoatRef = useRef<Boat>(BOATS[0]);
@@ -2919,6 +2922,17 @@ export default function App() {
       document.body.style.overflow = "";
     };
   }, [immersive]);
+
+  useEffect(() => {
+    if (immersive) {
+      wasImmersiveRef.current = true;
+      canvasRef.current?.focus({ preventScroll: true });
+    } else if (wasImmersiveRef.current) {
+      wasImmersiveRef.current = false;
+      if (phase === "paused") resumeButtonRef.current?.focus({ preventScroll: true });
+      else if (phase === "playing") fullscreenButtonRef.current?.focus({ preventScroll: true });
+    }
+  }, [immersive, phase]);
 
   const startGame = useCallback(() => {
     const nextGame = createGame(selectedBoatRef.current);
@@ -3124,8 +3138,8 @@ export default function App() {
         </div>
       ) : null}
 
-      <main className={`relative mx-auto grid min-h-dvh w-full max-w-full grid-cols-1 gap-3 px-2 py-2 sm:gap-4 sm:px-4 sm:py-4 lg:grid-cols-[300px_minmax(360px,1fr)_300px] lg:gap-5 lg:px-5 lg:py-5 xl:max-w-[1680px] ${immersive ? "fixed inset-0 z-40 block min-h-0 w-screen max-w-none gap-0 bg-slate-950 p-0" : ""}`}>
-        <section className={`order-2 rounded-[2rem] border border-white/10 bg-slate-950/68 p-3 shadow-2xl shadow-slate-950/30 backdrop-blur sm:p-4 lg:order-1 ${immersive ? "hidden" : ""}`}>
+      <main className={`relative mx-auto grid min-h-dvh w-full max-w-full grid-cols-1 gap-3 px-2 py-2 sm:gap-4 sm:px-4 sm:py-4 lg:gap-5 lg:px-5 lg:py-5 xl:grid-cols-[300px_minmax(360px,1fr)_300px] xl:max-w-[1680px] ${immersive ? "fixed inset-0 z-40 block min-h-0 w-screen max-w-none gap-0 bg-slate-950 p-0" : ""}`}>
+        <section className={`order-2 rounded-[2rem] border border-white/10 bg-slate-950/68 p-3 shadow-2xl shadow-slate-950/30 backdrop-blur sm:p-4 xl:order-1 ${immersive ? "hidden" : ""}`}>
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-[0.34em] text-cyan-300">Chantier naval</p>
@@ -3171,14 +3185,14 @@ export default function App() {
           </div>
         </section>
 
-        <section className={`order-1 flex flex-col items-center gap-3 lg:order-2 ${immersive ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col items-stretch gap-0 bg-slate-950" : ""}`}>
+        <section className={`order-1 flex flex-col items-center gap-3 xl:order-2 ${immersive ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col items-stretch gap-0 bg-slate-950" : ""}`}>
           <div className={immersive ? "flex min-h-0 w-full min-w-0 flex-1 items-center justify-center" : "w-full"}>
           <div className={`relative mx-auto overflow-hidden bg-slate-950 ${
             immersive
               ? "tidalrun-stage--immersive"
               : "tidalrun-stage aspect-[640/900] rounded-[2rem] border border-cyan-300/20 shadow-2xl shadow-cyan-950/20"
           }`}>
-            <canvas ref={canvasRef} className="h-full w-full touch-none" aria-label="Zone de jeu Raz-de-Marée" />
+            <canvas ref={canvasRef} tabIndex={-1} className="h-full w-full touch-none focus:outline-none" aria-label="Zone de jeu Raz-de-Marée" />
             <div className={`pointer-events-none absolute inset-x-0 top-4 items-start justify-between gap-3 px-4 ${immersive ? "hidden sm:flex" : "flex"}`}>
               <div>
                 <p className="text-xs uppercase tracking-[0.32em] text-cyan-200/90">Raid fluvial</p>
@@ -3206,14 +3220,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={togglePause}
-                    className="rounded-full border border-cyan-300/30 bg-slate-950/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-100 backdrop-blur transition hover:border-cyan-200/60"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-cyan-300/30 bg-slate-950/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-100 backdrop-blur transition hover:border-cyan-200/60"
                   >
                     Pause
                   </button>
                   <button
                     type="button"
                     onClick={() => setImmersive(false)}
-                    className="rounded-full border border-cyan-300/30 bg-slate-950/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-100 backdrop-blur transition hover:border-cyan-200/60"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-cyan-300/30 bg-slate-950/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-100 backdrop-blur transition hover:border-cyan-200/60"
                   >
                     Quitter
                   </button>
@@ -3244,6 +3258,7 @@ export default function App() {
                   </p>
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-center">
                     <button
+                      ref={resumeButtonRef}
                       type="button"
                       onClick={phase === "paused" ? togglePause : startGame}
                       className="rounded-full bg-cyan-300 px-5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-950/40 transition hover:bg-cyan-200"
@@ -3274,7 +3289,7 @@ export default function App() {
           </div>
           </div>
 
-          <div className={`grid grid-cols-2 gap-3 sm:grid-cols-4 lg:hidden ${immersive ? "shrink-0 px-3 pb-3" : ""}`}>
+          <div className={`grid grid-cols-2 gap-3 sm:grid-cols-4 xl:hidden ${immersive ? "shrink-0 px-3 pb-3" : ""}`}>
             <ControlButton label="Bâbord" sublabel="Maintenir A" onHold={(pressed) => setInput("left", pressed)} />
             <ControlButton label="Tribord" sublabel="Maintenir D" onHold={(pressed) => setInput("right", pressed)} />
             <ControlButton label="Gaz" sublabel="Maintenir W" onHold={(pressed) => setInput("up", pressed)} />
@@ -3299,6 +3314,7 @@ export default function App() {
               Redémarrer
             </button>
             <button
+              ref={fullscreenButtonRef}
               type="button"
               onClick={() => setImmersive((value) => !value)}
               disabled={phase !== "playing"}
