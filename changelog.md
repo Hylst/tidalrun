@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-29 - Cadrage responsive
+
+- La page utilise jusqu'a 1680 px : colonnes de selection et de HUD a 300 px, plateau centre.
+- Le plateau suit la hauteur disponible (max 760 px) au lieu de rester bloque a 620 px ; en 2560 x 1440 il passe de 640 a 758 px hors immersion.
+- Le mode immersion occupe toute la hauteur (1024 x 1440 en 2560 x 1440) et le cadre garde exactement le rapport 640 / 900, sans bandes internes.
+- Le titre et le palier sont alignes sur le cadre, y compris quand il grandit.
+
 ## 2026-11-29 - Mode immersion
 
 - La zone de jeu occupe le viewport, les colonnes de selection et de HUD disparaissent, et le HUD compact reste lisible.

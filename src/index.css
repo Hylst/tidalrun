@@ -26,3 +26,31 @@ button,
 canvas {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Cadre de jeu : la hauteur disponible pilote la taille sur grand ecran. */
+.tidalrun-stage {
+  width: 100%;
+  max-width: 620px;
+}
+
+@media (min-width: 640px) {
+  .tidalrun-stage {
+    max-width: min(760px, max(620px, calc((100dvh - 2.5rem) * 640 / 900)));
+  }
+}
+
+/* Immersion : le plateau occupe toute la hauteur, sans jamais deborder. */
+.tidalrun-stage--immersive {
+  width: min(100vw, calc(100dvh * 640 / 900));
+  max-width: none;
+  aspect-ratio: 640 / 900;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 1023px) {
+  .tidalrun-stage--immersive {
+    width: min(100vw, calc((100dvh - 9rem) * 640 / 900));
+  }
+}

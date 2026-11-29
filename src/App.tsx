@@ -3124,7 +3124,7 @@ export default function App() {
         </div>
       ) : null}
 
-      <main className={`relative mx-auto grid min-h-dvh w-full max-w-full grid-cols-1 gap-3 px-2 py-2 sm:gap-4 sm:px-4 sm:py-4 lg:grid-cols-[280px_minmax(320px,1fr)_280px] lg:gap-5 lg:px-5 lg:py-5 xl:max-w-[1400px] ${immersive ? "fixed inset-0 z-40 block min-h-0 w-screen max-w-none gap-0 bg-slate-950 p-0" : ""}`}>
+      <main className={`relative mx-auto grid min-h-dvh w-full max-w-full grid-cols-1 gap-3 px-2 py-2 sm:gap-4 sm:px-4 sm:py-4 lg:grid-cols-[300px_minmax(360px,1fr)_300px] lg:gap-5 lg:px-5 lg:py-5 xl:max-w-[1680px] ${immersive ? "fixed inset-0 z-40 block min-h-0 w-screen max-w-none gap-0 bg-slate-950 p-0" : ""}`}>
         <section className={`order-2 rounded-[2rem] border border-white/10 bg-slate-950/68 p-3 shadow-2xl shadow-slate-950/30 backdrop-blur sm:p-4 lg:order-1 ${immersive ? "hidden" : ""}`}>
           <div className="mb-4 flex items-start justify-between gap-3">
             <div>
@@ -3171,15 +3171,15 @@ export default function App() {
           </div>
         </section>
 
-        <section className={`order-1 flex flex-col items-center gap-3 lg:order-2 ${immersive ? "fixed inset-0 z-50 flex h-dvh w-screen items-stretch gap-0 bg-slate-950" : ""}`}>
-          <div className={immersive ? "flex min-h-0 flex-1 items-center justify-center" : ""}>
+        <section className={`order-1 flex flex-col items-center gap-3 lg:order-2 ${immersive ? "fixed inset-0 z-50 flex h-dvh w-screen flex-col items-stretch gap-0 bg-slate-950" : ""}`}>
+          <div className={immersive ? "flex min-h-0 w-full min-w-0 flex-1 items-center justify-center" : "w-full"}>
           <div className={`relative mx-auto overflow-hidden bg-slate-950 ${
             immersive
-              ? "h-full w-full max-w-none rounded-none border-0 shadow-none"
-              : "aspect-[640/900] w-full max-w-full rounded-[2rem] border border-cyan-300/20 shadow-2xl shadow-cyan-950/20 sm:max-w-[620px]"
+              ? "tidalrun-stage--immersive"
+              : "tidalrun-stage aspect-[640/900] rounded-[2rem] border border-cyan-300/20 shadow-2xl shadow-cyan-950/20"
           }`}>
-            <canvas ref={canvasRef} className={`h-full w-full touch-none ${immersive ? "object-contain" : ""}`} aria-label="Zone de jeu Raz-de-Marée" />
-            <div className={`pointer-events-none absolute left-1/2 top-4 w-full max-w-[640px] -translate-x-1/2 items-start justify-between gap-3 px-4 ${immersive ? "hidden sm:flex" : "flex"}`}>
+            <canvas ref={canvasRef} className="h-full w-full touch-none" aria-label="Zone de jeu Raz-de-Marée" />
+            <div className={`pointer-events-none absolute inset-x-0 top-4 items-start justify-between gap-3 px-4 ${immersive ? "hidden sm:flex" : "flex"}`}>
               <div>
                 <p className="text-xs uppercase tracking-[0.32em] text-cyan-200/90">Raid fluvial</p>
                 <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-lg sm:text-3xl">Raz-de-Marée</h1>
