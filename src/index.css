@@ -35,7 +35,7 @@ canvas {
 
 @media (min-width: 640px) {
   .tidalrun-stage {
-    max-width: min(760px, max(620px, calc((100dvh - 2.5rem) * 640 / 900)));
+    max-width: min(900px, max(620px, calc((100dvh - 2.5rem) * 640 / 900)));
   }
 }
 
