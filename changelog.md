@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-29 - Mode immersion
+
+- La zone de jeu occupe le viewport, les colonnes de selection et de HUD disparaissent, et le HUD compact reste lisible.
+- P met en pause et rend l'interface complete, puis P reprend en immersion. Les boutons Pause et Quitter restent accessibles, y compris au doigt.
+- La touche F ne bascule le mode que pendant une partie.
+
 ## 1.3.0 (2026-08-03)
 
 ### Ajoute
